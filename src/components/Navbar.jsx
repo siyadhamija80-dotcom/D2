@@ -1,7 +1,33 @@
 
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { auth } from "../firebase";
 
 function Navbar() {
+    const [user, setUser] = useState(null);
+    const navigate = useNavigate();
+
+    // Check Firebase authentication status
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            setUser(currentUser);
+        });
+
+        return () => unsubscribe();
+    }, []);
+
+    // Logout function
+    const handleLogout = async () => {
+        try {
+            await signOut(auth);
+            navigate("/");
+        } catch (error) {
+            console.error("Logout error:", error);
+            alert("Unable to log out. Please try again.");
+        }
+    };
+
     const navItems = [
         { label: "Home", href: "#home" },
         { label: "About Me", href: "#about" },
@@ -31,7 +57,7 @@ function Navbar() {
                 </nav>
             </aside>
 
-            {/* Existing Top Navbar */}
+            {/* Top Navbar */}
             <nav className="navbar">
                 <div className="navbar-logo">
                     <Link to="/">DEV@Deakin</Link>
@@ -47,7 +73,24 @@ function Navbar() {
                 </div>
 
                 <div className="navbar-links">
-                    <Link to="/login">Login</Link>
+                    {user ? (
+                        <>
+                            <span className="user-email">
+                                {user.email}
+                            </span>
+
+                            <button
+                                type="button"
+                                className="logout-button"
+                                onClick={handleLogout}
+                            >
+                                Logout
+                            </button>
+                        </>
+                    ) : (
+                        <Link to="/login">Login</Link>
+                    )}
+
                     <Link to="/post">Post</Link>
                 </div>
             </nav>

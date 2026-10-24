@@ -8,14 +8,23 @@ const cors = require("cors");
 const formData = require("form-data");
 const Mailgun = require("mailgun.js");
 
-// Create an Express application
+// Create Express application
 const app = express();
 
-// Allow requests from the React frontend
+// Middleware
 app.use(cors());
-
-// Allow Express to read JSON data sent from the frontend
 app.use(express.json());
+
+// Set the port
+const PORT = 5000;
+
+// Store subscribed email addresses
+const subscribers = [];
+
+// Check environment variables
+if (!process.env.MAILGUN_API_KEY || !process.env.MAILGUN_DOMAIN) {
+    console.error("Mailgun configuration is missing in .env file.");
+}
 
 // Create Mailgun client
 const mailgun = new Mailgun(formData);
@@ -25,25 +34,52 @@ const mg = mailgun.client({
     key: process.env.MAILGUN_API_KEY
 });
 
-// Set the port number
-const PORT = 5000;
+// Health check route
+app.get("/health", (req, res) => {
+    res.status(200).json({
+        message: "Newsletter server is running!"
+    });
+});
 
-// Subscribe route
+// Newsletter subscription route
 app.post("/subscribe", async (req, res) => {
 
-    const email = req.body.email;
+    const email = req.body?.email?.trim();
 
-    console.log("New subscriber:", email);
+    console.log("New subscription request:", email);
 
+    // Check if email is missing
     if (!email) {
         return res.status(400).json({
             message: "Email is required."
         });
     }
 
-    try {
+    // Validate email format
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        // Send welcome email
+    if (!emailPattern.test(email)) {
+        return res.status(400).json({
+            message: "Please enter a valid email address."
+        });
+    }
+
+    // Check if email is already subscribed
+    if (subscribers.includes(email.toLowerCase())) {
+        return res.status(409).json({
+            message: "This email is already subscribed."
+        });
+    }
+
+    // Check Mailgun configuration
+    if (!process.env.MAILGUN_API_KEY || !process.env.MAILGUN_DOMAIN) {
+        return res.status(500).json({
+            message: "Mailgun configuration is missing."
+        });
+    }
+
+    try {
+        // Send welcome email using Mailgun
         const result = await mg.messages.create(
             process.env.MAILGUN_DOMAIN,
             {
@@ -54,26 +90,29 @@ app.post("/subscribe", async (req, res) => {
             }
         );
 
-        // Display successful Mailgun response
         console.log("Email sent successfully:", result);
 
-        res.status(200).json({
+        // Add email to subscribers array
+        subscribers.push(email.toLowerCase());
+
+        console.log("Subscribers list:", subscribers);
+
+        // Return successful response
+        return res.status(200).json({
             message: "Welcome email sent successfully!",
             email: email
         });
 
     } catch (error) {
-
-        // Display error in terminal
         console.error("Email sending failed:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: "Failed to send welcome email."
         });
     }
 });
 
-// Start the server
+// Start server
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
 });

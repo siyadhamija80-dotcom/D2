@@ -1589,3 +1589,77 @@ html {
         font-size: 19px;
     }
 }
+
+
+
+.login-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+    color: #777;
+    font-size: 13px;
+}
+
+.login-divider::before,
+.login-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #ddd;
+}
+
+.google-login-button {
+    width: 100%;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #fff;
+    color: #333;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.google-login-button:hover {
+    background: #f5f5f5;
+}
+
+.google-logo {
+    font-size: 20px;
+    font-weight: 700;
+    color: #4285f4;
+}
+
+.google-login-button:focus-visible {
+    outline: 2px solid #4285f4;
+    outline-offset: 2px;
+}
+
+
+
+.logout-button {
+    background-color: #075c65;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+.logout-button:hover {
+    background-color: #087d84;
+}
+
+.user-email {
+    color: #075c65;
+    margin-right: 8px;
+    font-size: 14px;
+}

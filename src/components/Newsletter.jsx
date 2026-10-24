@@ -1,12 +1,14 @@
+
 import { useState } from "react";
 
 function Newsletter() {
-
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        setMessage("Connecting to server...");
 
         try {
             const response = await fetch("http://localhost:5000/subscribe", {
@@ -19,16 +21,16 @@ function Newsletter() {
 
             const data = await response.json();
 
-            if (response.ok) {
-                setMessage("Successfully subscribed!");
-                setEmail("");
-            } else {
-                setMessage(data.message || "Subscription failed.");
+            if (!response.ok) {
+                throw new Error(data.message || "Subscription failed.");
             }
 
+            setMessage("Successfully subscribed!");
+            setEmail("");
+
         } catch (error) {
-            console.error(error);
-            setMessage("Unable to connect to the server.");
+            console.error("Newsletter error:", error);
+            setMessage("Error: " + error.message);
         }
     };
 
