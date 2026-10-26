@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
@@ -9,105 +10,116 @@ function Signup() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [message, setMessage] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
 
     const handleSignup = async (e) => {
         e.preventDefault();
+        setMessage("");
+
+        if (!fullName.trim() || !email.trim() || !password) {
+            setMessage("Please fill in all fields.");
+            return;
+        }
+
+        if (password.length < 6) {
+            setMessage("Password must contain at least 6 characters.");
+            return;
+        }
+
+        setLoading(true);
 
         try {
-            // Create account in Firebase Authentication
-            const userCredential = await createUserWithEmailAndPassword(
-                auth,
-                email,
-                password
-            );
+            const userCredential =
+                await createUserWithEmailAndPassword(
+                    auth,
+                    email.trim(),
+                    password
+                );
 
             const user = userCredential.user;
 
-            // Save user's name and email in Firestore
             await setDoc(doc(db, "users", user.uid), {
-                fullName: fullName,
-                email: email
+                fullName: fullName.trim(),
+                email: email.trim(),
+                plan: "Free"
             });
 
-            // Go directly to Home after successful signup
-            navigate("/");
+            // Return to homepage after successful signup
+            navigate("/", { replace: true });
+
         } catch (error) {
-            setMessage(error.message);
+            console.error("Signup error:", error);
+
+            if (error.code === "auth/email-already-in-use") {
+                setMessage("This email is already registered. Please login.");
+            } else if (error.code === "auth/weak-password") {
+                setMessage("Please choose a stronger password.");
+            } else {
+                setMessage("Unable to create account. Please try again.");
+            }
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
-        <section className="signup-section">
-            <div className="signup-card">
-
-                <h2>Sign Up</h2>
-
-                <p className="signup-subtitle">
-                    Create your account to get started
-                </p>
+        <div className="auth-container">
+            <div className="auth-card">
+                <h2>Create Your Account</h2>
+                <p>Sign up to get started with DEV@Deakin.</p>
 
                 <form onSubmit={handleSignup}>
-
-                    <div className="signup-field">
+                    <div className="form-group">
                         <label>Full Name</label>
-
                         <input
                             type="text"
-                            placeholder="Enter your full name"
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
+                            placeholder="Enter your full name"
                             required
                         />
                     </div>
 
-                    <div className="signup-field">
+                    <div className="form-group">
                         <label>Email</label>
-
                         <input
                             type="email"
-                            placeholder="Enter your email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
+                            placeholder="Enter your email"
                             required
                         />
                     </div>
 
-                    <div className="signup-field">
+                    <div className="form-group">
                         <label>Password</label>
-
                         <input
                             type="password"
-                            placeholder="Enter your password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            placeholder="Create a password"
                             required
+                            minLength={6}
                         />
                     </div>
 
-                    <button
-                        type="submit"
-                        className="signup-button"
-                    >
-                        Sign Up
-                    </button>
+                    {message && (
+                        <p className="auth-message">{message}</p>
+                    )}
 
+                    <button type="submit" disabled={loading}>
+                        {loading ? "Creating Account..." : "Sign Up"}
+                    </button>
                 </form>
 
-                {message && (
-                    <p className="signup-message">
-                        {message}
-                    </p>
-                )}
-
-                <p className="login-link">
+                <p className="auth-footer">
                     Already have an account?{" "}
                     <Link to="/login">Login</Link>
                 </p>
-
             </div>
-        </section>
+        </div>
     );
 }
 

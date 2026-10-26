@@ -1,3 +1,4 @@
+
 import Banner from "../components/Banner";
 import About from "../components/About";
 import Projects from "../components/Projects";
@@ -12,19 +13,33 @@ function Home() {
         <main>
             <Banner />
 
-            <About />
+            <div id="about">
+                <About />
+            </div>
 
-            <Projects />
+            <div id="projects">
+                <Projects />
+            </div>
 
-            <Gallery />
+            <div id="gallery">
+                <Gallery />
+            </div>
 
-            <Articles />
+            <div id="articles">
+                <Articles />
+            </div>
 
-            <Tutorials />
+            <div id="tutorials">
+                <Tutorials />
+            </div>
 
-            <Newsletter />
+            <div id="newsletter">
+                <Newsletter />
+            </div>
 
-            <Contact />
+            <div id="contact">
+                <Contact />
+            </div>
         </main>
     );
 }

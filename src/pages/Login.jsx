@@ -1,6 +1,6 @@
+
 import { useState } from "react";
 
-// Import Firebase functions for email/password and Google login
 import {
     signInWithEmailAndPassword,
     GoogleAuthProvider,
@@ -8,60 +8,62 @@ import {
 } from "firebase/auth";
 
 import { Link, useNavigate } from "react-router-dom";
-
-// Import the Firebase Authentication instance
 import { auth } from "../firebase";
 
 function Login() {
-   
     const [email, setEmail] = useState("");
-
-    // Store the password entered by the user
     const [password, setPassword] = useState("");
-
     const [message, setMessage] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
 
-    // Handle login using email and password
+    // Email and password login
     const handleLogin = async (e) => {
-        // Prevent the form from refreshing the page
         e.preventDefault();
-
-        // Clear any previous error message
         setMessage("");
+        setLoading(true);
 
         try {
-            // Check the user's email and password with Firebase
-            await signInWithEmailAndPassword(auth, email, password);
+            await signInWithEmailAndPassword(
+                auth,
+                email.trim(),
+                password
+            );
 
-            navigate("/");
+            // Return to homepage after successful login
+            navigate("/", { replace: true });
+
         } catch (error) {
-         
+            console.error("Login error:", error);
+
             setMessage(
                 "Login failed. Please check your email and password or sign up."
             );
+        } finally {
+            setLoading(false);
         }
     };
 
+    // Google login
     const handleGoogleLogin = async () => {
-        // Clear any previous error message
         setMessage("");
+        setLoading(true);
 
         try {
-            
             const googleProvider = new GoogleAuthProvider();
 
             await signInWithPopup(auth, googleProvider);
 
-            // Navigate to the home page after successful Google login
-            navigate("/");
-        } catch (error) {
-            // Display a message if Google login fails
-            setMessage("Google login failed. Please try again.");
+            // Return to homepage after successful Google login
+            navigate("/", { replace: true });
 
-            // Log the error to the browser console for debugging
+        } catch (error) {
             console.error("Google login error:", error);
+
+            setMessage("Google login failed. Please try again.");
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -70,20 +72,20 @@ function Login() {
             <div className="login-card">
 
                 <h2>Login</h2>
+
                 <p className="login-subtitle">
                     Login to access DEV@Deakin
                 </p>
 
                 <form onSubmit={handleLogin}>
 
-                    {/* Email input field */}
                     <div className="login-field">
                         <label>Email</label>
+
                         <input
                             type="email"
                             placeholder="Enter your email"
                             value={email}
-                            // Update the email state when the user types
                             onChange={(e) => setEmail(e.target.value)}
                             required
                         />
@@ -91,6 +93,7 @@ function Login() {
 
                     <div className="login-field">
                         <label>Password</label>
+
                         <input
                             type="password"
                             placeholder="Enter your password"
@@ -100,33 +103,36 @@ function Login() {
                         />
                     </div>
 
-                    <button type="submit" className="login-button">
-                        Login
+                    <button
+                        type="submit"
+                        className="login-button"
+                        disabled={loading}
+                    >
+                        {loading ? "Logging in..." : "Login"}
                     </button>
+
                 </form>
 
                 <div className="login-divider">
                     <span>OR</span>
                 </div>
 
-                {/* Sign in using a Google account */}
                 <button
                     type="button"
                     className="google-login-button"
                     onClick={handleGoogleLogin}
+                    disabled={loading}
                 >
                     <span className="google-logo">G</span>
                     Continue with Google
                 </button>
 
-                {/* Display an error message when login fails */}
                 {message && (
                     <p className="login-message">
                         {message}
                     </p>
                 )}
 
-                {/* Link to the registration page for new users */}
                 <p className="signup-link">
                     Don't have an account?{" "}
                     <Link to="/signup">Sign Up</Link>
@@ -136,4 +142,5 @@ function Login() {
         </section>
     );
 }
+
 export default Login;

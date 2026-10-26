@@ -1,99 +1,225 @@
 
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from "../firebase";
+import { useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
-    const [user, setUser] = useState(null);
+    const { user, plan, logout } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
 
-    // Check Firebase authentication status
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-            setUser(currentUser);
-        });
+    const [searchText, setSearchText] = useState("");
 
-        return () => unsubscribe();
-    }, []);
-
-    // Logout function
-    const handleLogout = async () => {
-        try {
-            await signOut(auth);
+    // Scroll to a homepage section
+    const handleSectionClick = (sectionId) => {
+        if (location.pathname === "/") {
+            document.getElementById(sectionId)?.scrollIntoView({
+                behavior: "smooth"
+            });
+        } else {
             navigate("/");
-        } catch (error) {
-            console.error("Logout error:", error);
-            alert("Unable to log out. Please try again.");
+
+            setTimeout(() => {
+                document.getElementById(sectionId)?.scrollIntoView({
+                    behavior: "smooth"
+                });
+            }, 300);
         }
     };
 
-    const navItems = [
-        { label: "Home", href: "#home" },
-        { label: "About Me", href: "#about" },
-        { label: "Projects", href: "#work" },
-        { label: "Gallery", href: "#gallery" },
-        { label: "Articles", href: "#articles" },
-        { label: "Tutorials", href: "#tutorials" },
-        { label: "Contact", href: "#contact" },
-        { label: "Subscribe", href: "#subscribe" },
-    ];
+    // Search homepage sections
+    const handleSearch = (e) => {
+        e.preventDefault();
+
+        const query = searchText.trim().toLowerCase();
+
+        if (!query) {
+            return;
+        }
+
+        const sections = [
+            { name: "home", id: null },
+            { name: "about", id: "about" },
+            { name: "about me", id: "about" },
+            { name: "projects", id: "projects" },
+            { name: "work", id: "projects" },
+            { name: "gallery", id: "gallery" },
+            { name: "articles", id: "articles" },
+            { name: "tutorials", id: "tutorials" },
+            { name: "newsletter", id: "newsletter" },
+            { name: "contact", id: "contact" }
+        ];
+
+        const result = sections.find(
+            (section) =>
+                section.name.includes(query) ||
+                query.includes(section.name)
+        );
+
+        if (result) {
+            if (result.id === null) {
+                navigate("/");
+            } else {
+                handleSectionClick(result.id);
+            }
+        } else {
+            alert(
+                "No matching section found. Try About, Projects, Gallery or Contact."
+            );
+        }
+    };
+
+    // Logout user
+    const handleLogout = async () => {
+        try {
+            await logout();
+            navigate("/");
+        } catch (error) {
+            console.error("Logout error:", error);
+            alert("Unable to logout. Please try again.");
+        }
+    };
 
     return (
         <>
-            {/* Left Sidebar */}
+            {/* LEFT SIDEBAR */}
             <aside className="sidebar">
-                <div className="logo">
-                    <h2>Siya ✨</h2>
-                    <p>My Portfolio</p>
+
+                {/* Sidebar Branding */}
+                <div className="sidebar-logo">
+                    <h2>DEV@Deakin</h2>
+                    <p>Siya ✨</p>
+                    <span>My Portfolio</span>
                 </div>
 
-                <nav className="side-nav">
-                    {navItems.map((item) => (
-                        <a key={item.href} href={item.href}>
-                            {item.label}
-                        </a>
-                    ))}
+                {/* Sidebar Links */}
+                <nav className="sidebar-links">
+
+                    <Link to="/">Home</Link>
+
+                    <a
+                        href="#about"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleSectionClick("about");
+                        }}
+                    >
+                        About Me
+                    </a>
+
+                    <a
+                        href="#projects"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleSectionClick("projects");
+                        }}
+                    >
+                        Projects
+                    </a>
+
+                    <a
+                        href="#gallery"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleSectionClick("gallery");
+                        }}
+                    >
+                        Gallery
+                    </a>
+
+                    <a
+                        href="#articles"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleSectionClick("articles");
+                        }}
+                    >
+                        Articles
+                    </a>
+
+                    <a
+                        href="#tutorials"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleSectionClick("tutorials");
+                        }}
+                    >
+                        Tutorials
+                    </a>
+
+                    <a
+                        href="#newsletter"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleSectionClick("newsletter");
+                        }}
+                    >
+                        Newsletter
+                    </a>
+
+                    <a
+                        href="#contact"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            handleSectionClick("contact");
+                        }}
+                    >
+                        Contact
+                    </a>
+
                 </nav>
             </aside>
 
-            {/* Top Navbar */}
-            <nav className="navbar">
-                <div className="navbar-logo">
-                    <Link to="/">DEV@Deakin</Link>
-                </div>
+            {/* TOP NAVIGATION */}
+            <header className="top-navbar">
 
-                <div className="navbar-search">
+                {/* SEARCH BAR */}
+                <form
+                    className="navbar-search"
+                    onSubmit={handleSearch}
+                >
                     <input
                         type="text"
-                        placeholder="Search..."
-                        aria-label="Search"
+                        placeholder="Search sections..."
+                        value={searchText}
+                        onChange={(e) => setSearchText(e.target.value)}
                     />
-                    <button type="button">Search</button>
-                </div>
 
-                <div className="navbar-links">
+                    <button type="submit">
+                        Search
+                    </button>
+                </form>
+
+                {/* NAVIGATION LINKS */}
+                <nav className="navbar-right">
+
+                    <Link to="/">Home</Link>
+
+                    <Link to="/post">Post</Link>
+
+                    <Link to="/pricing">Pricing</Link>
+
                     {user ? (
                         <>
-                            <span className="user-email">
-                                {user.email}
+                            <span className="navbar-user">
+                                {user.email} ({plan})
                             </span>
 
-                            <button
-                                type="button"
-                                className="logout-button"
-                                onClick={handleLogout}
-                            >
+                            <button onClick={handleLogout}>
                                 Logout
                             </button>
                         </>
                     ) : (
-                        <Link to="/login">Login</Link>
+                        <Link
+                            to="/login"
+                            className="navbar-login"
+                        >
+                            Login
+                        </Link>
                     )}
 
-                    <Link to="/post">Post</Link>
-                </div>
-            </nav>
+                </nav>
+            </header>
         </>
     );
 }
